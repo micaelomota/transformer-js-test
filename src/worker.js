@@ -14,20 +14,6 @@ class MyTranslationPipeline {
   }
 }
 
-class MyEmbeddingPipeline {
-  static task = "feature-extraction";
-  static model = "Xenova/all-MiniLM-L6-v2";
-  static instance = null;
-
-  static async getInstance(progress_callback = null) {
-    if (this.instance === null) {
-      this.instance = pipeline(this.task, this.model, { progress_callback });
-    }
-
-    return this.instance;
-  }
-}
-
 class MyCLIPPipeline {
   static model = "Xenova/clip-vit-base-patch16";
   static tokenizerInstance = null;
@@ -45,6 +31,32 @@ class MyCLIPPipeline {
     };
   }
 }
+
+let modelsLoaded = false;
+
+async function preloadModels() {
+  if (modelsLoaded) return;
+  
+  try {
+    await MyTranslationPipeline.getInstance((x) => {
+      self.postMessage(x);
+    });
+    await MyCLIPPipeline.getInstance((x) => {
+      self.postMessage(x);
+    });
+    modelsLoaded = true;
+    self.postMessage({
+      status: "ready",
+    });
+  } catch (error) {
+    console.error("Error loading models:", error);
+    self.postMessage({
+      status: "ready",
+    });
+  }
+}
+
+// preloadModels();
 
 self.addEventListener("message", async (event) => {
   const { task, text, texts } = event.data;
@@ -66,21 +78,6 @@ self.addEventListener("message", async (event) => {
       status: "clip_embedding_complete",
       output: Array.from(text_embeds.data),
       dims: text_embeds.dims,
-    });
-  } else if (task === "embedding") {
-    const embeddingModel = await MyEmbeddingPipeline.getInstance((x) => {
-      console.log(`embedding progress callback called with value: ${x}`);
-      self.postMessage(x);
-    });
-
-    const output = await embeddingModel(text, {
-      pooling: "mean",
-      normalize: true,
-    });
-
-    self.postMessage({
-      status: "embedding_complete",
-      output: Array.from(output.data),
     });
   } else {
     const textGenerator = await MyTranslationPipeline.getInstance((x) => {

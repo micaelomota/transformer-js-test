@@ -9,7 +9,7 @@ interface ModelProgressProps {
 export default function ModelProgress({ ready, progressItems }: ModelProgressProps) {
   return (
     <div className="w-full max-w-4xl mt-8">
-      {ready === false && (
+      {ready === false && progressItems.length > 0 && (
         <div className="bg-linear-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-lg p-6 mb-4 shadow-md">
           <div className="flex items-center gap-3 mb-2">
             <svg
