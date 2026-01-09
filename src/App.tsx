@@ -121,7 +121,7 @@ function App() {
             </div>
           </>
         ) : (
-          <Notes />
+          <Notes worker={workerInstance} />
         )}
       </div>
     </div>

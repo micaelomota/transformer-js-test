@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 type View = "home" | "notes";
 
 interface TopbarProps {

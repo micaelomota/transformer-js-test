@@ -32,6 +32,20 @@ class MyCLIPPipeline {
   }
 }
 
+class MyEmbeddingPipeline {
+  static task = "feature-extraction";
+  static model = "Xenova/all-MiniLM-L6-v2";
+  static instance = null;
+
+  static async getInstance(progress_callback = null) {
+    if (this.instance === null) {
+      this.instance = pipeline(this.task, this.model, { progress_callback });
+    }
+
+    return this.instance;
+  }
+}
+
 let modelsLoaded = false;
 
 async function preloadModels() {
@@ -61,7 +75,23 @@ async function preloadModels() {
 self.addEventListener("message", async (event) => {
   const { task, text, texts } = event.data;
 
-  if (task === "clip_embedding") {
+  if (task === "embedding") {
+    const embeddingPipeline = await MyEmbeddingPipeline.getInstance((x) => {
+      console.log(`Embedding progress callback called with value: ${x}`);
+      self.postMessage(x);
+    });
+
+    const output = await embeddingPipeline(text, {
+      pooling: "mean",
+      normalize: true,
+    });
+
+    self.postMessage({
+      status: "embedding_complete",
+      output: Array.from(output.data),
+      dims: output.dims,
+    });
+  } else if (task === "clip_embedding") {
     const clipPipeline = await MyCLIPPipeline.getInstance((x) => {
       console.log(`CLIP progress callback called with value: ${x}`);
       self.postMessage(x);
