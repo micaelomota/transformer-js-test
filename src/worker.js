@@ -1,8 +1,6 @@
-import { pipeline, TextStreamer } from "@huggingface/transformers";
+import { pipeline, TextStreamer, AutoTokenizer, CLIPTextModelWithProjection } from "@huggingface/transformers";
 
 class MyTranslationPipeline {
-  // static task = "translation";
-  // static model = "Xenova/nllb-200-distilled-600M";
   static task = "text2text-generation";
   static model = "Xenova/LaMini-Flan-T5-783M";
   static instance = null;
@@ -16,44 +14,131 @@ class MyTranslationPipeline {
   }
 }
 
-// Listen for messages from the main thread
+class MyCLIPPipeline {
+  static model = "Xenova/clip-vit-base-patch16";
+  static tokenizerInstance = null;
+  static modelInstance = null;
+
+  static async getInstance(progress_callback = null) {
+    if (this.tokenizerInstance === null || this.modelInstance === null) {
+      this.tokenizerInstance = await AutoTokenizer.from_pretrained(this.model, { progress_callback });
+      this.modelInstance = await CLIPTextModelWithProjection.from_pretrained(this.model, { progress_callback });
+    }
+
+    return {
+      tokenizer: this.tokenizerInstance,
+      model: this.modelInstance,
+    };
+  }
+}
+
+class MyEmbeddingPipeline {
+  static task = "feature-extraction";
+  static model = "Xenova/all-MiniLM-L6-v2";
+  static instance = null;
+
+  static async getInstance(progress_callback = null) {
+    if (this.instance === null) {
+      this.instance = pipeline(this.task, this.model, { progress_callback });
+    }
+
+    return this.instance;
+  }
+}
+
+let modelsLoaded = false;
+
+async function preloadModels() {
+  if (modelsLoaded) return;
+  
+  try {
+    await MyTranslationPipeline.getInstance((x) => {
+      self.postMessage(x);
+    });
+    await MyCLIPPipeline.getInstance((x) => {
+      self.postMessage(x);
+    });
+    modelsLoaded = true;
+    self.postMessage({
+      status: "ready",
+    });
+  } catch (error) {
+    console.error("Error loading models:", error);
+    self.postMessage({
+      status: "ready",
+    });
+  }
+}
+
+// preloadModels();
+
 self.addEventListener("message", async (event) => {
-  // Retrieve the translation pipeline. When called for the first time,
-  // this will load the pipeline and save it for future use.
-  let textGenerator = await MyTranslationPipeline.getInstance((x) => {
-    // We also add a progress callback to the pipeline so that we can
-    // track model loading.
-    console.log(`progress callback called with value: ${x}`);
-    self.postMessage(x);
-  });
+  const { task, text, texts } = event.data;
 
-  let result = "";
+  if (task === "embedding") {
+    const embeddingPipeline = await MyEmbeddingPipeline.getInstance((x) => {
+      console.log(`Embedding progress callback called with value: ${x}`);
+      self.postMessage(x);
+    });
 
-  const streamer = new TextStreamer(textGenerator.tokenizer, {
-    // Optional: Skips the prompt text in the output stream
-    skip_prompt: true,
-    // The function to call with the generated text chunks
-    callback_function: (chunk) => {
-      result += chunk;
-      self.postMessage({
-        status: "update",
-        output: result,
-      });
-    },
-  });
+    const output = await embeddingPipeline(text, {
+      pooling: "mean",
+      normalize: true,
+    });
 
-  // Actually perform the translation
-  let output = await textGenerator(event.data.text, {
-    max_new_tokens: 200,
-    temperature: 0.9,
-    repetition_penalty: 2.0,
-    no_repeat_ngram_size: 3,
-    streamer,
-  });
+    self.postMessage({
+      status: "embedding_complete",
+      output: Array.from(output.data),
+      dims: output.dims,
+    });
+  } else if (task === "clip_embedding") {
+    const clipPipeline = await MyCLIPPipeline.getInstance((x) => {
+      console.log(`CLIP progress callback called with value: ${x}`);
+      self.postMessage(x);
+    });
 
-  // Send the output back to the main thread
-  self.postMessage({
-    status: "complete",
-    output: output,
-  });
+    const textInputs = clipPipeline.tokenizer(texts || [text], {
+      padding: true,
+      truncation: true,
+    });
+
+    const { text_embeds } = await clipPipeline.model(textInputs);
+
+    self.postMessage({
+      status: "clip_embedding_complete",
+      output: Array.from(text_embeds.data),
+      dims: text_embeds.dims,
+    });
+  } else {
+    const textGenerator = await MyTranslationPipeline.getInstance((x) => {
+      console.log(`progress callback called with value: ${x}`);
+      self.postMessage(x);
+    });
+
+    let result = "";
+
+    const streamer = new TextStreamer(textGenerator.tokenizer, {
+      skip_prompt: true,
+      callback_function: (chunk) => {
+        result += chunk;
+        self.postMessage({
+          status: "update",
+          output: result,
+        });
+      },
+    });
+
+    const output = await textGenerator(text, {
+      max_new_tokens: 200,
+      temperature: 0.9,
+      repetition_penalty: 2.0,
+      no_repeat_ngram_size: 3,
+      streamer,
+    });
+
+    self.postMessage({
+      status: "complete",
+      output: output,
+    });
+  }
 });
