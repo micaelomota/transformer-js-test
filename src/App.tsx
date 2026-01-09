@@ -102,7 +102,7 @@ function App() {
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100">
       <Topbar currentView={currentView} onViewChange={setCurrentView} />
-      <div className="py-12 px-4">
+      <div className={"py-4 px-4"}>
         {currentView === "home" ? (
           <>
             <h1 className="text-5xl font-bold text-center bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-8">

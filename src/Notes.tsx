@@ -188,88 +188,89 @@ export default function Notes({ worker }: NotesProps) {
   const filteredNotes = getFilteredNotes();
 
   return (
-    <div className="max-w-7xl mx-auto px-4">
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-2">Notes</h2>
-        <p className="text-gray-600">Capture your thoughts and ideas</p>
-      </div>
-
-      <div className="mb-6 max-w-2xl mx-auto">
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => handleSearch(e.target.value)}
-            placeholder="Search notes semantically..."
-            className="w-full px-4 py-3 pl-10 pr-10 bg-white rounded-lg shadow-md border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all text-gray-800"
-          />
-          <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
-            {isGeneratingEmbedding ? (
-              <svg
-                className="animate-spin h-5 w-5 text-gray-400"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
+    <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+      <div className="mb-4 flex flex-col items-center">
+        <div className="flex gap-3 items-start max-w-4xl w-full">
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearch(e.target.value)}
+              placeholder="Search notes semantically..."
+              className="w-full px-4 py-2.5 pl-10 pr-4 bg-white rounded-lg shadow-sm border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-gray-900 placeholder-gray-400 text-sm"
+            />
+            <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+              {isGeneratingEmbedding ? (
+                <svg
+                  className="animate-spin h-5 w-5 text-blue-500"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              ) : (
+                <svg
+                  className="h-5 w-5 text-gray-400"
+                  fill="none"
                   stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-            ) : (
-              <svg
-                className="h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            )}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              )}
+            </div>
           </div>
+          {!isCreating && (
+            <button
+              onClick={() => setIsCreating(true)}
+              className="px-4 py-2.5 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 hover:shadow-md transition-all duration-200 font-medium text-sm whitespace-nowrap"
+            >
+              Take a note
+            </button>
+          )}
         </div>
         {searchQuery.trim() && (
-          <p className="mt-2 text-sm text-gray-600">
-            Found {filteredNotes.length} note{filteredNotes.length !== 1 ? "s" : ""} matching your search
+          <div className="mt-2 flex items-center gap-2 max-w-4xl w-full justify-center">
+            <p className="text-xs font-medium text-gray-600">
+              Found <span className="text-blue-600 font-bold">{filteredNotes.length}</span> note{filteredNotes.length !== 1 ? "s" : ""}
+            </p>
             {filteredNotes.length > 0 && (
-              <span className="ml-2 text-gray-500">
-                (sorted by relevance)
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                sorted by relevance
               </span>
             )}
-          </p>
+          </div>
         )}
       </div>
 
-      <div className="mb-6">
-        {!isCreating ? (
-          <div
-            onClick={() => setIsCreating(true)}
-            className="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-4 cursor-text border-2 border-gray-200 hover:shadow-lg transition-shadow"
-          >
-            <p className="text-gray-500">Take a note...</p>
-          </div>
-        ) : (
-          <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-4 border-2 border-gray-300">
+      <div className="mb-6 flex justify-center">
+        <div className="max-w-2xl w-full">
+          {isCreating && (
+            <div className="bg-white rounded-lg shadow-lg p-4 border border-gray-200">
             <input
               type="text"
               value={newNoteTitle}
               onChange={(e) => setNewNoteTitle(e.target.value)}
               placeholder="Title"
-              className="w-full mb-2 p-2 border-none outline-none text-lg font-semibold text-gray-800"
+              className="w-full mb-2 p-2 border-none outline-none text-lg font-semibold text-gray-900 placeholder-gray-400"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -283,53 +284,64 @@ export default function Notes({ worker }: NotesProps) {
               onChange={(e) => setNewNoteContent(e.target.value)}
               placeholder="Take a note..."
               rows={3}
-              className="w-full p-2 border-none outline-none resize-none text-gray-700"
+              className="w-full p-2 border-none outline-none resize-none text-gray-700 placeholder-gray-400"
               onBlur={() => {
                 if (!newNoteTitle.trim() && !newNoteContent.trim()) {
                   setIsCreating(false);
                 }
               }}
             />
-            <div className="flex justify-end gap-2 mt-2">
+            <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-100">
               <button
                 onClick={() => {
                   setIsCreating(false);
                   setNewNoteTitle("");
                   setNewNoteContent("");
                 }}
-                className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                className="px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded transition-colors"
               >
-                Close
+                Cancel
               </button>
+              {(newNoteTitle.trim() || newNoteContent.trim()) && (
+                <button
+                  onClick={handleCreateNote}
+                  className="px-5 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors font-medium text-sm"
+                >
+                  Save
+                </button>
+              )}
             </div>
           </div>
-        )}
-        {isCreating && (newNoteTitle.trim() || newNoteContent.trim()) && (
-          <div className="max-w-2xl mx-auto mt-2 flex justify-end">
-            <button
-              onClick={handleCreateNote}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              Save
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {notes.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg">No notes yet. Create your first note!</p>
+        <div className="text-center py-20">
+          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center">
+            <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p className="text-gray-600 text-xl font-medium mb-2">No notes yet</p>
+          <p className="text-gray-500">Create your first note to get started!</p>
         </div>
       ) : filteredNotes.length === 0 && searchQuery.trim() ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg">No notes found matching your search.</p>
+        <div className="text-center py-20">
+          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-blue-50 flex items-center justify-center">
+            <svg className="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <p className="text-gray-600 text-xl font-medium mb-2">No notes found</p>
+          <p className="text-gray-500">Try a different search query</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filteredNotes.map(({ note, similarity }) => (
             <div
               key={note.id}
-              className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow min-h-[150px] flex flex-col"
+              className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-200 p-5 min-h-[180px] flex flex-col border border-gray-100 hover:border-gray-200 group"
             >
               {editingId === note.id ? (
                 <>
@@ -338,26 +350,26 @@ export default function Notes({ worker }: NotesProps) {
                     value={editNoteTitle}
                     onChange={(e) => setEditNoteTitle(e.target.value)}
                     placeholder="Title"
-                    className="w-full mb-2 p-1 border border-gray-300 rounded outline-none text-lg font-semibold text-gray-800"
+                    className="w-full mb-3 p-2 border-2 border-blue-200 rounded-lg outline-none focus:border-blue-500 text-lg font-semibold text-gray-900"
                     autoFocus
                   />
                   <textarea
                     value={editNoteContent}
                     onChange={(e) => setEditNoteContent(e.target.value)}
                     placeholder="Content"
-                    rows={6}
-                    className="w-full mb-2 p-1 border border-gray-300 rounded outline-none resize-none text-gray-700 flex-grow"
+                    rows={8}
+                    className="w-full mb-3 p-2 border-2 border-blue-200 rounded-lg outline-none focus:border-blue-500 resize-none text-gray-700 flex-grow"
                   />
-                  <div className="flex justify-end gap-2 mt-2">
+                  <div className="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-100">
                     <button
                       onClick={handleCancelEdit}
-                      className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                      className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => handleSaveEdit(note.id)}
-                      className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                      className="px-5 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-md"
                     >
                       Save
                     </button>
@@ -366,38 +378,44 @@ export default function Notes({ worker }: NotesProps) {
               ) : (
                 <>
                   {searchQuery.trim() && similarity > 0 && (
-                    <div className="mb-2">
-                      <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+                    <div className="mb-3">
+                      <span className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white text-xs font-bold rounded-full shadow-sm">
                         {(similarity * 100).toFixed(1)}% match
                       </span>
                     </div>
                   )}
                   {note.title && (
-                    <h3 className="font-semibold text-gray-800 mb-2 break-words">
+                    <h3 className="font-bold text-gray-900 mb-3 break-words text-lg leading-tight">
                       {note.title}
                     </h3>
                   )}
                   {note.content && (
-                    <p className="text-gray-700 mb-3 break-words whitespace-pre-wrap flex-grow">
+                    <p className="text-gray-700 mb-4 break-words whitespace-pre-wrap flex-grow leading-relaxed">
                       {note.content}
                     </p>
                   )}
-                  <div className="flex justify-between items-center mt-auto pt-2 border-t border-gray-100">
-                    <span className="text-xs text-gray-500">
-                      {new Date(note.updatedAt).toLocaleDateString()}
+                  <div className="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                    <span className="text-xs text-gray-500 font-medium">
+                      {new Date(note.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => handleStartEdit(note)}
-                        className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                        className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                        title="Edit note"
                       >
-                        Edit
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
                       </button>
                       <button
                         onClick={() => handleDeleteNote(note.id)}
-                        className="text-gray-600 hover:text-red-600 transition-colors text-sm"
+                        className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                        title="Delete note"
                       >
-                        Delete
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                       </button>
                     </div>
                   </div>
