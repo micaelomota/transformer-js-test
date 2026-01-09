@@ -163,9 +163,14 @@ export default function Notes({ worker }: NotesProps) {
     }
   };
 
-  const getFilteredNotes = (): Note[] => {
+  interface NoteWithSimilarity {
+    note: Note;
+    similarity: number;
+  }
+
+  const getFilteredNotes = (): NoteWithSimilarity[] => {
     if (!searchQuery.trim() || !searchEmbedding) {
-      return notes;
+      return notes.map((note) => ({ note, similarity: 0 }));
     }
 
     const notesWithSimilarity = notes
@@ -175,8 +180,7 @@ export default function Notes({ worker }: NotesProps) {
         similarity: cosineSimilarity(searchEmbedding, note.embedding!),
       }))
       .filter((item) => item.similarity > 0.1)
-      .sort((a, b) => b.similarity - a.similarity)
-      .map((item) => item.note);
+      .sort((a, b) => b.similarity - a.similarity);
 
     return notesWithSimilarity;
   };
@@ -241,6 +245,11 @@ export default function Notes({ worker }: NotesProps) {
         {searchQuery.trim() && (
           <p className="mt-2 text-sm text-gray-600">
             Found {filteredNotes.length} note{filteredNotes.length !== 1 ? "s" : ""} matching your search
+            {filteredNotes.length > 0 && (
+              <span className="ml-2 text-gray-500">
+                (sorted by relevance)
+              </span>
+            )}
           </p>
         )}
       </div>
@@ -317,7 +326,7 @@ export default function Notes({ worker }: NotesProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredNotes.map((note) => (
+          {filteredNotes.map(({ note, similarity }) => (
             <div
               key={note.id}
               className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow min-h-[150px] flex flex-col"
@@ -356,6 +365,13 @@ export default function Notes({ worker }: NotesProps) {
                 </>
               ) : (
                 <>
+                  {searchQuery.trim() && similarity > 0 && (
+                    <div className="mb-2">
+                      <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+                        {(similarity * 100).toFixed(1)}% match
+                      </span>
+                    </div>
+                  )}
                   {note.title && (
                     <h3 className="font-semibold text-gray-800 mb-2 break-words">
                       {note.title}
